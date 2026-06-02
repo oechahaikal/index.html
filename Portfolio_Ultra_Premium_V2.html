@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultra Premium Portfolio V2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Segoe UI,Arial,sans-serif;background:#050816;color:#fff;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:-3}
+#intro{position:fixed;inset:0;background:#050816;display:flex;align-items:center;justify-content:center;z-index:9999;animation:out 1s 3s forwards}
+#intro h1{font-size:min(11vw,80px);letter-spacing:6px;background:linear-gradient(90deg,#00e5ff,#fff,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes out{to{opacity:0;visibility:hidden}}
+.container{max-width:1000px;margin:auto;padding:30px}
+.card{background:rgba(255,255,255,.07);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:28px;transform-style:preserve-3d;transition:.2s}
+.profile{text-align:center}
+.avatar{width:170px;height:170px;border-radius:50%;margin:auto;background:linear-gradient(135deg,#00e5ff,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:700;box-shadow:0 0 40px #00e5ff66}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:none}
+.name{font-size:min(8vw,52px);margin:15px 0}
+.links{display:grid;gap:12px;margin-top:20px}
+.link{display:block;padding:16px;border-radius:16px;text-decoration:none;color:#fff;background:rgba(255,255,255,.05)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}
+.stat{background:rgba(255,255,255,.05);padding:18px;border-radius:16px;text-align:center}
+.num{font-size:32px;font-weight:700;color:#00e5ff}
+.music{margin-top:20px}
+.btn{padding:12px 16px;border:none;border-radius:12px;background:linear-gradient(135deg,#00e5ff,#8b5cf6);color:#fff}
+.dot{position:fixed;width:8px;height:8px;border-radius:50%;background:#00e5ff;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="intro"><h1>WELCOME</h1></div>
+<canvas id="bg"></canvas>
+<div class="container">
+<div class="card" id="card">
+<div class="profile">
+<div class="avatar"><img id="img"><span id="txt">OH</span></div>
+<h1 class="name">OECHA HAIKAL</h1>
+<p>Investor • Technology • AI • Business</p>
+<br>
+<input id="photo" type="file" accept="image/*">
+<div class="links">
+<a class="link" href="#">📸 Instagram</a>
+<a class="link" href="#">🎵 TikTok</a>
+<a class="link" href="#">💼 LinkedIn</a>
+</div>
+
+<div class="stats">
+<div class="stat"><div class="num" data-target="100">0</div>Projects</div>
+<div class="stat"><div class="num" data-target="500">0</div>Ideas</div>
+<div class="stat"><div class="num" data-target="999">0</div>Dreams</div>
+</div>
+
+<div class="music">
+<p>Pilih musik sendiri:</p><br>
+<input type="file" id="music" accept="audio/*">
+<br><br>
+<audio id="player" controls></audio>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const c=bg,x=c.getContext('2d');
+function rs(){c.width=innerWidth;c.height=innerHeight}rs();onresize=rs;
+let stars=[...Array(180)].map(()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2}));
+function draw(){
+let g=x.createLinearGradient(0,0,0,innerHeight);
+g.addColorStop(0,'#050816');g.addColorStop(1,'#111827');
+x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+stars.forEach(s=>{x.fillStyle='white';x.globalAlpha=.2+Math.random()*.8;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill();});
+requestAnimationFrame(draw);
+}draw();
+
+document.addEventListener('pointermove',e=>{
+let d=document.createElement('div');
+d.className='dot';
+d.style.left=e.pageX+'px'; d.style.top=e.pageY+'px';
+document.body.appendChild(d);
+setTimeout(()=>d.remove(),500);
+});
+
+card.addEventListener('mousemove',e=>{
+const r=card.getBoundingClientRect();
+let x=(e.clientX-r.left-r.width/2)/20;
+let y=(e.clientY-r.top-r.height/2)/20;
+card.style.transform=`rotateY(${x}deg) rotateX(${-y}deg)`;
+});
+card.addEventListener('mouseleave',()=>card.style.transform='');
+
+document.querySelectorAll('.num').forEach(el=>{
+let t=+el.dataset.target,n=0;
+let iv=setInterval(()=>{n+=Math.ceil(t/60); if(n>=t){n=t;clearInterval(iv)} el.textContent=n},30);
+});
+
+const saved=localStorage.getItem('v2photo');
+if(saved){img.src=saved;img.style.display='block';txt.style.display='none';}
+photo.onchange=e=>{
+let f=e.target.files[0]; if(!f)return;
+let r=new FileReader();
+r.onload=v=>{img.src=v.target.result;img.style.display='block';txt.style.display='none';localStorage.setItem('v2photo',v.target.result)};
+r.readAsDataURL(f);
+};
+
+music.onchange=e=>{
+let f=e.target.files[0]; if(!f)return;
+player.src=URL.createObjectURL(f); player.play();
+};
+</script>
+</body>
+</html>
